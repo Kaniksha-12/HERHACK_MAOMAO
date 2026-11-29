@@ -1,10 +1,14 @@
 """Small, explicit validation helpers for prototype detection events."""
 
+from collections.abc import Mapping
+
 REQUIRED_FIELDS = {"kind", "camera", "label", "confidence"}
 
 
 def validate_detection(event: dict) -> None:
     """Raise ValueError unless event has the demo's expected detection shape."""
+    if not isinstance(event, Mapping):
+        raise ValueError("event must be an object")
     missing = REQUIRED_FIELDS - event.keys()
     if missing:
         raise ValueError(f"missing detection fields: {', '.join(sorted(missing))}")
