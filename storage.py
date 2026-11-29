@@ -1,4 +1,5 @@
 """JSONL persistence helpers for the MAOMAO event log."""
+import hashlib
 import json
 from pathlib import Path
 
@@ -25,11 +26,12 @@ def load_log(path: str | Path) -> EventLog:
                 continue
             try:
                 entry = json.loads(line)
+                if not isinstance(entry, dict):
+                    raise ValueError("record must be a JSON object")
                 body = {key: entry[key] for key in ("ts", "event", "prev")}
-                import hashlib
                 digest = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
                 expected_prev = log.entries[-1]["hash"] if log.entries else "0" * 64
-                if entry.get("prev") != expected_prev or entry.get("hash") != digest:
+                if entry["prev"] != expected_prev or entry["hash"] != digest:
                     raise ValueError("hash chain mismatch")
                 log.entries.append(entry)
             except (ValueError, KeyError, json.JSONDecodeError) as exc:
