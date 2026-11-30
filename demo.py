@@ -10,6 +10,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Append and verify sample surveillance events")
     parser.add_argument("--log", default="events.jsonl", help="JSONL log file")
     parser.add_argument("--verify", action="store_true", help="verify the existing log and exit")
+    parser.add_argument("--event-json", help="append a detection event from a JSON object")
     args = parser.parse_args()
 
     log = load_log(args.log)
@@ -17,7 +18,16 @@ def main() -> None:
         print(f"OK: {len(log.entries)} entries; chain verified")
         return
 
-    event = {"kind": "detection", "camera": "north-gate", "label": "person", "confidence": 0.91}
+    if args.event_json:
+        try:
+            event = json.loads(args.event_json)
+        except json.JSONDecodeError as exc:
+            parser.error(f"--event-json must be valid JSON: {exc.msg}")
+        if not isinstance(event, dict):
+            parser.error("--event-json must contain a JSON object")
+    else:
+        event = {"kind": "detection", "camera": "north-gate", "label": "person", "confidence": 0.91}
+
     entry = log.add(event)
     save_log(log, args.log)
     print(json.dumps(entry, indent=2))
