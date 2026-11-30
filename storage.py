@@ -28,6 +28,8 @@ def load_log(path: str | Path) -> EventLog:
                 entry = json.loads(line)
                 if not isinstance(entry, dict):
                     raise ValueError("record must be a JSON object")
+                if set(entry) != {"ts", "event", "prev", "hash"}:
+                    raise ValueError("record must contain exactly ts, event, prev, and hash")
                 body = {key: entry[key] for key in ("ts", "event", "prev")}
                 digest = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
                 expected_prev = log.entries[-1]["hash"] if log.entries else "0" * 64
