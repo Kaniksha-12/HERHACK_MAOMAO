@@ -1,4 +1,4 @@
-"""Tests that storage errors identify the malformed record line."""
+ """Tests that storage errors identify the malformed record line."""
 import json
 from pathlib import Path
 
